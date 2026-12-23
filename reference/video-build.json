@@ -1,0 +1,73 @@
+{
+  "game": "versions/v1.0/Saltspire.html",
+  "sha256": "79b0211338d0823e8bb241c249288807a7c9ea59edd5a1f9cf934aac48ab031f",
+  "prompts": {
+    "01-campaign.txt": "23a35b5beaa086bb32007b051db9b908dfa172ed8a4caf6b099a3c0b09369d53",
+    "02-route.txt": "98316ace2872508dc3574472418cdc0ba66a9d0704a203c0944b101e22cc3e39",
+    "03-physics.txt": "8d4aa2ffbb54f823b0d5baceee79b3f619bfc352900d35e2a74d8b9207547303",
+    "04-guards.txt": "02ea4cc510cab8fc16962b70452eebc9519dbb4adb5d2694a269059e16eae351",
+    "05-exit.txt": "8b5e966d4a82ad45ce87fedfca883611c3898a72d20e434d84280cae572a1fa9",
+    "06-hook.txt": "84fdc1ff6a14e952b7c9d20d3df53c1898eeea0ccc1c7d2d17e5b42d6f21708e",
+    "07-deck.txt": "68e432aa1a91b18e3fc2a8e8138304a006b7eee867432919646daea7180a1476",
+    "08-finale.txt": "5724c4eb3aefc46aa440011b92a55c15f1899933699c4696fcaa2c595757b937",
+    "09-teaser.txt": "b6f249ca22141a46e083057bd7377bbf2071162b17ff16794587033a6414507d",
+    "10-pickups.txt": "fdc48763c0cff7580ee1654aa5ccc7a840f18d944185b95e904065a39919fc1e",
+    "11-conform.txt": "c1beb21635139b6f937e9aac17964ca93961ff8207b8dbd13a8eabc0fdfb57ee",
+    "12-landing.txt": "beed9489c2c98280d3b3fdc3d00651508d7ca37484b9c3dc4b437f7a146a91d2",
+    "13-markup.txt": "446ebf2f6eb2dcb1dff43944f691de8ffb688e0c7321f3623f49f065819f1691",
+    "14-sails.txt": "48f89b5b3203b759dc83ecf99d545c65b98dcb17bcc515640aed07a85258d712",
+    "15-helm.txt": "c14255918481b3fe086b8fba3519af58ab5eeeb5b21be0c787504535714485b9",
+    "16-touchup.txt": "2c686713ca74364e61fd4b43bea4dc7595fcb42397a8569d335e66cfeb1ecb54",
+    "17-theater.txt": "b8619567be039e236b06e76b3b6e090b84fc54a2e5b0085f2622aedfdbd8a53c"
+  },
+  "sections": [
+    {
+      "prompt": "02-route.txt",
+      "portion": "full response",
+      "source": "voyage.js",
+      "offset": 22102,
+      "bytes": 2211,
+      "sha256": "7af0d13c1ef690b5767bc7a4f0b5b7af157259664e576bf5aacc98a9fbcd55d9"
+    },
+    {
+      "prompt": "04-guards.txt",
+      "portion": "full response",
+      "source": "voyage.js",
+      "offset": 25950,
+      "bytes": 1813,
+      "sha256": "d7780ef3ba643e2fca0aa19a6882ee5c9bb54975fbbcfffefa8c0c20b1a66110"
+    },
+    {
+      "prompt": "05-exit.txt",
+      "portion": "full response",
+      "source": "voyage.js",
+      "offset": 24314,
+      "bytes": 1635,
+      "sha256": "25914a2694b92ea8244059715f6ac73ab89a172b24618fdaab0ad6ddcd1598b2"
+    },
+    {
+      "prompt": "06-hook.txt",
+      "portion": "step function",
+      "source": "engine.js",
+      "offset": 3898,
+      "bytes": 2100,
+      "sha256": "239e7012e73f01bbace31f7b1f5b711a97d654ae25bef619aa23b7af83cac206"
+    },
+    {
+      "prompt": "07-deck.txt",
+      "portion": "full response",
+      "source": "engine.js",
+      "offset": 2461,
+      "bytes": 1436,
+      "sha256": "c598d06b918d10d5b4c00896c9e9570fa45dcb6e1656582fc649e24473908093"
+    },
+    {
+      "prompt": "08-finale.txt",
+      "portion": "full response",
+      "source": "engine.js",
+      "offset": 5999,
+      "bytes": 5485,
+      "sha256": "900b337030c3cefe5942d28879199a31ab8a20f12aeabed2b541ee30be3c2399"
+    }
+  ]
+}

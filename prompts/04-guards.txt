@@ -1,0 +1,23 @@
+Saltspire / finish the Clockmaker battle for my 2D platformer. Output raw JavaScript ONLY replacements for functions spawnFight(room),hurtPlayer(),hurtFoe(f,dmg),fight(). Stay under 1000 output tokens and don't repeat helpers. Existing code below. No explanation.
+Make all rooms playable. Ground starts y238. Use spawns: 1 walker at 238,219. 2 flying at 300,100. 3 shooter at 183,219. 4 walker on platform at 244,162 and fly at 300,106. 5 three guards shoot 336,219; fly 200,80; walk 194,219. 7 fly 204,164. 8 fly 337,75. Room 6 two-phase boss hp40 start at y158, preserve exact fields, provided ai(f) already works. 
+On damage, S.inv=65, knockback, shake=7, call death() at hp<=0, don't respawn. Dash p.d avoids contact and enemy bullets. Hold L or tap L for pulse, cooldown 56 ticks, slash follows player, no duplicate hit per slash. Preserve actual bullet collision and enemy AI. Use tone(hz1,hz2) and burst(x,y,'#ffcc55') feedback. Do not count kills (separate). Already declared let foes=[],bullets=[],slash={x:0,y:0,w:28,h:29,t:0,hit:[]}, existing S,p,k,tap. shoot,hitBox,overlap,ai provided. Old code below, only return the four requested functions.
+function spawnFight(room){ // placeholder positions for the current rooms; room 6 is the boss
+  const mobs={1:[['walk',300,222]],2:[['fly',300,100]],3:[['shoot',400,222]],4:[['walk',300,222],['fly',260,120]],5:[['shoot',420,222],['fly',200,80]]}[room]||[];
+  foes=[];bullets=[];slash.t=0;
+  for(const [type,x,y] of mobs)foes.push({type,x,y,w:14,h:18,vx:type=='walk'?-0.6:0,vy:0,g:0,t:0,flash:0,hp:type=='fly'?2:3});
+  if(room==6)foes.push({type:'boss',x:380,y:160,w:56,h:80,vx:0,vy:0,g:0,flash:0,hp:40,phase:1,mode:'rest',t:60,atk:0,act:0,i:0,n:0,tx:0});
+}
+function fight(){ // call once per 60 Hz tick, after the player has moved
+  S.inv=Math.max(0,S.inv-1);S.cd=Math.max(0,S.cd-1);slash.t--;
+  if(tap.KeyJ&&slash.t<=0){slash.t=10;slash.hit=[];slash.x=p.f>0?p.x+p.w:p.x-slash.w;slash.y=p.y-2} // melee
+  if(tap.KeyL&&S.cd<=0){S.cd=30;shoot('p',p.f>0?p.x+p.w:p.x-10,p.y+6,p.f*5,0)} // power blast
+  for(const f of foes){ai(f);if(overlap(p,f))hurtPlayer()}
+  if(slash.t>0)for(const f of foes)if(overlap(slash,f)&&!slash.hit.includes(f)){slash.hit.push(f);hurtFoe(f,1)}
+  for(const b of bullets){
+    b.x+=b.vx;b.y+=b.vy;
+    if(--b.life<0||b.x<-20||b.x>W+20||b.y>H+20||(!b.wave&&hitBox(b.x,b.y,b.w,b.h))){b.dead=1;continue}
+    if(b.from=='p'){for(const f of foes)if(overlap(b,f)){hurtFoe(f,b.dmg);b.dead=1}}
+    else if(overlap(b,p)){hurtPlayer();b.dead=1}
+  }
+  bullets=bullets.filter(b=>!b.dead);foes=foes.filter(f=>f.hp>0);
+}

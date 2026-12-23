@@ -1,0 +1,17 @@
+{
+  "model": "minimax-m4",
+  "cap": 23500,
+  "finish": "length",
+  "usage": {
+    "prompt_tokens": 5169,
+    "completion_tokens": 23500,
+    "total_tokens": 28669,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 23499
+    }
+  },
+  "seconds": 352.33
+}

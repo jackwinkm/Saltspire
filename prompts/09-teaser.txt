@@ -1,0 +1,17 @@
+Direct and code a short cinematic game trailer for SALTSPIRE, the original pixel art action game. Cold open on the giant crane crab's hook, cut to the copper diver's adventure, escalate to the Clockmaker, then return to the dock for the payoff and the title.
+Return only raw vanilla JavaScript defining const shots and function compose(ctx,frame,n). No markdown. I will run it against our game's actual clean HUD-free 1600x900 gameplay replay at 30 fps. No artificial characters, no websites. You are responsible for the entire edit decision list, camera, transitions, animated title and art direction of this trailer.
+shots must be an array of pairs [startFrame, durationFrames], integers referring to SOURCE frames from our game replay (0-based). Each shot plays exactly at normal speed. Sum of durations MUST be between 780 and 960 frames. First select 10 to 15 punchy well-chosen shots; avoid repetition and scene cuts within a shot. compose(ctx,frame,n) draws a complete 1920x1080 frame. ctx is the output 2d canvas context, frame is the corresponding 1600x900 gameplay canvas ready for drawImage (do not look it up), n is GLOBAL zero-based output frame index. Determine current shot and progress by cumulative durations in shots. Use ctx.save/restore. No access to document, window, globals, other images, external fonts, async or code execution. Deterministic. Plain Canvas 2D only. No audio code.
+These are the available replay frame ranges with inclusive bounds. All numbers are frames, NOT seconds. Choose within them only:
+4250-4389 giant hook winds up and crashes down at 4309 while hero jumps; huge brass mechanical crab filling the right half, orange harbor sunset.
+78-233 Copper Steps, beautiful massive copper waterwheel, horizontal climb from right to upper left, bright dash pickup at frame 221.
+485-586 Broken Span, dive and dash over a stormy chasm toward right at 520 to 546.
+605-756 Moon Reef, moonlit blue bay, jump up onto the second ability at frame 719.
+773-881 Spillway, moving to right in front of waterfalls.
+1087-1202 Pearl Trench, underwater ruins, player moving left up to red glowing orb.
+1536-1636 Chime Vault, golden cathedral bell in top center, double jump & air dash toward right.
+1668-1818 Last Watch night rooftops with projectile fight. 
+3060-3362 The Drowned Clock, plasma volley vs huge bell automaton as it attacks. At 3170-3320 the boss leaps and crashes down, sparks fly.
+4410-4564 giant crab, sea wave sweeping deck, jump and second swing at 4504.
+4610-4746 giant crab, HIGH wave toward hero and final hook at 4720.
+4747-4819 turbine overload and victory, no title yet. Avoid any other frames.
+For the closing title choose a final clean bright shot of 100 frames or more, continue motion underneath a soft dark navy wash. Make SALTSPIRE gorgeous, bold and VERY legible in warm gold/ivory classic Georgia serif, restrained tiny nautical detailing (compass rose or brass lines with diamond, understated coral/turquoise), smaller "RISE OF THE TIDEWRIGHT" neatly tracked. Give the full title at least 2 seconds of clean screen time, no pitch or instructions. Full bleed gameplay otherwise, hard cuts on action, optional light glints on impact, NO other text or UI anywhere. Preserve full player movement at edges (avoid zoom above 1.04 except on crab up to 1.09). Seamless. Keep code under 2000 tokens.

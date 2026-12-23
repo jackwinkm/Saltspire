@@ -1,0 +1,18 @@
+Code the final camera pass and corrected edits for the Saltspire trailer using these measured action beats. Last try got stuck doing time math. Do not add durations or solve for total time. Keep these exact 13 ranges and choose cameras.
+Give only two JS declarations const shots=...; const C=...; both literal arrays of numbers. No explanation or fence.
+shots is exactly [[4269,60],[107,96],[500,66],[662,74],[798,64],[1124,74],[1545,78],[1682,54],[3204,100],[4453,85],[4640,105],[4749,59],[246,105]].
+C holds 13 arrays of [zoomStart,zoomEnd,panX,panY,hitFrame,hitX,hitY]. All 7 numbers mandatory per array. Zoom 1 is full 16:9. Pan -1 anchors left/top edge, +1 right/bottom. hitFrame is relative to this shot, use -99,0,0 for no flash. Use restrained dolly-ins. Do not lose moving characters.
+1. Diving over a hook on left, include huge crab on right, 1.1 wide, flash at [48,355,740].
+2. Copper wheel stair climb from lower right to upper left. Wide, 1.0 to 1.03.
+3. Broken bridge dive to right, lower middle. Punch in to 1.34.
+4. Reef climb towards top right, 1.18.
+5. Dam waterfalls, crossing from left to right, 1.03.
+6. Red heart pickup in upper left. 1.25. 
+7. Cathedral bell wide. 
+8. Rooftops, hero on far lower left. 1.37 left anchor.
+9. Clockmaker slams down bottom right, 1.28 to 1.4 right. 
+10. Low wave on left then hook. Wide.
+11. High wave, diver on left, hook. Medium-wide.
+12. Turbine explodes, zoom to 1.45 toward the upper right. Flash at [10,1550,260].
+13. Final title on copper wheel wide. No flash. 
+The previous trailer engine will consume your tables directly.

@@ -1,0 +1,271 @@
+{
+  "1@90": {
+    "errors": 0,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "1@160": {
+    "errors": 0,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "1@248": {
+    "errors": 0,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "1@360": {
+    "errors": 0,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "1@480": {
+    "errors": 0,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "1@600": {
+    "errors": 7,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161
+    ]
+  },
+  "1@720": {
+    "errors": 11,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161
+    ]
+  },
+  "1@856": {
+    "errors": 11,
+    "attempts": 31,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161
+    ]
+  },
+  "2@90": {
+    "errors": 0,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "2@160": {
+    "errors": 0,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "2@248": {
+    "errors": 0,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "2@360": {
+    "errors": 0,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "2@480": {
+    "errors": 2,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      156,
+      157
+    ]
+  },
+  "2@600": {
+    "errors": 12,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157
+    ]
+  },
+  "2@720": {
+    "errors": 17,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157
+    ]
+  },
+  "2@856": {
+    "errors": 17,
+    "attempts": 32,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157
+    ]
+  },
+  "3@90": {
+    "errors": 0,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "3@160": {
+    "errors": 0,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "3@248": {
+    "errors": 0,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "3@360": {
+    "errors": 0,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "3@480": {
+    "errors": 0,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": []
+  },
+  "3@600": {
+    "errors": 10,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182
+    ]
+  },
+  "3@720": {
+    "errors": 14,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182
+    ]
+  },
+  "3@856": {
+    "errors": 14,
+    "attempts": 33,
+    "unharmedWhileIdle": 0,
+    "hits": [
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182
+    ]
+  }
+}

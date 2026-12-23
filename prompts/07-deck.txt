@@ -1,0 +1,24 @@
+Fix the floating crane hook in Saltspire. Your timing patch passes all 768 jump tests, but the hook slams thin air. At impact it hangs 25, 19 and 37 pixels above the deck. Make all three strikes meet the deck. Keep the jump window intact.
+Deck Y is 626. Measured metal below the pin by tilt: 0.24 = 351.88 px, 0.19 = 358.06, 0.34 = 340.33. Use these measurements to set the pin Y at impact. No ground penetration during jam. Keep the arc, preserve every other feature. Use the actual T.tilt (cycle 3 repeats).
+Output just the full replacement JavaScript function motion. No explanation or markdown, no other functions. Make the smallest possible edit.
+function motion(f,target,round,death=0,clock=f) {
+ const T=cue(round), sway=sin(clock*.046), lift=ease((f-T.close)/(T.end-T.close)),
+ drawBack=ease((f-T.lift)/(T.wind-T.lift)), brace=ease((f-T.wind)/(T.jumpEnd-T.wind)),
+ swing=ease((f-T.jumpEnd)/(T.impact-T.jumpEnd)), jam=ease((f-T.impact)/7)*(1-ease((f-T.impact-8)/24)),
+ recover=ease((f-T.impact-3)/45),unload=ease((f-T.open)/19)*(1-ease((f-T.close)/26)),
+ settle=sin((f-T.impact)*.23)*Math.exp(-Math.max(0,f-T.impact)/14)*(f>=T.impact+3?1:0);
+ let x=676+sway*22,y=201+cos(clock*.038)*7,a=.038+sway*.068;
+ let tx=clamp(target+T.reach,297,885);
+ const poses=[[drawBack,800,104,-.215],[brace,848,80,-.34],[swing,tx,249,T.tilt],[recover,738,172,.038],[lift,x,y,a]];
+ for(const [t,xx,yy,aa] of poses){x=mix(x,xx,t);y=mix(y,yy,t);a=mix(a,aa,t)}
+ const sink=ease(death/73);
+ x+=settle*14+sway*recover*(1-lift)*12;
+ a+=settle*.052+recover*(1-lift)*sin(clock*.06)*.054;
+ y+=jam*5+sink*76;
+ const hook={x,y,angle:a};
+ const reach=124-54*drawBack*(1-swing)-10*brace*(1-swing)+44*swing-60*recover+16*lift;
+ const pulley={x:x+sin(a*1.32)*reach,y:y-cos(a*1.32)*reach};
+ const body={x:1060+sin(clock*.029)*6-95*swing*(1-recover)+drawBack*(1-swing)*26-43*unload,y:286+sin(clock*.055)*5+25*jam-18*drawBack*(1-swing)+unload*14+sink*119};
+ const core={x:body.x+246,y:body.y-69+unload*18,open:unload};
+ return {hook,pulley,body,core,jam,unload,sink};
+}

@@ -1,0 +1,33 @@
+Revise the Saltspire trailer after playback. Keep the animated title, replace the shot selection and camera data. Use the exact 30fps gameplay event frames below. Preserve the hook impacts all the way through contact, not a cut in midair. Original M4 timing code is below.
+Deliver ONLY two JS declarations: const shots=[[start,duration],...]; and const C=[[zStart,zEnd,panX,panY,flashFrame,glintX,glintY],...]; each exactly 13 entries. My build slots them into the previous compose and keeps it untouched. Pure numeric literals. No markdown.
+The diver was too small on mobile. Some bold closeups (1.4 to 1.65 on exploration) alongside wide views. Pan -1 is left, 1 is right, -1 top, 1 bottom. Use stable cameras without drift for very short shots. No gratuitous flashes, disable all with -99 except impacts. When you use flashFrame, use a zero-based relative frame, not a global time. The entire trailer should run 27 to 31 seconds. No repeated source frames or reverse jumps. Here's the desired order and range for each selection. Each [start,duration] must stay WITHIN the specified inclusive range.
+1. 4250..4343. Start just as the crab winds up, show the giant hook slam at 4317, cut 9-15 frames AFTER contact. Impact at x=320 y=740. Keep the entire HOOK in the shot, on LEFT, and some of the boss.
+2. 88..206. The Copper Steps waterfall and mill, diver climbing to upper left from bottom right. Play at least 72 frames. Wide.
+3. 490..585. Broken Span dash, actually airborne at frame 520..540. Include takeoff and landing.
+4. 640..751. One single uninterrupted Moon Reef climb. Finish AFTER grabbing double jump at 721. 
+5. 778..872. Spillway chase, double jump over waterfalls, hero moves to right. 
+6. 1100..1200. Pearl Trench, get the red pearl top left at 1183. Include the pickup. 
+7. 1531..1645. Chime Vault bell jump from bottom left across to top right. 
+8. 1672..1804. Last Watch rooftop firefight. Diver on far left, bottom, firing across screen. 
+9. 3160..3344. Limit this to 90-115 frames. Clockmaker leaps and slams on right near 3248, sparks near 3253. 
+10. 4440..4564. The crab and wave, jump at 4463, hook impact at 4523. Show through 4535 at least. 
+11. 4630..4748. High wave, jump at 4658, hook impact at 4730, include through 4742. 
+12. 4749..4816. Counter fires at 4752, turbine is hit at 4759 and explodes at 4765-4795. Zoom in on brass crab on right. 
+13. 246..351. Return to glowing copper mill, keep the original title card with 105 frames.
+Old version:
+const shots=[[4260,58],[510,42],[700,36],[650,36],[1130,42],[1548,48],[1700,40],[3090,60],[3170,141],[4450,70],[4620,110],[4750,60],[78,143]];
+function compose(ctx,frame,n){
+  const C=[[1.04,1.08,.15,0,49,1250,610],[1,1.03,.2,0,-99,0,0],[1.02,1,0,-.3,-99,0,0],[1,1.03,.3,0,-99,0,0],[1.02,1,-.3,.2,-99,0,0],[1,1.03,.3,-.2,-99,0,0],[1.03,1,0,0,-99,0,0],[1,1.03,0,0,-99,0,0],[1.03,1.04,0,0,80,960,700],[1.05,1.08,.1,0,54,960,540],[1.08,1.05,.1,0,100,1200,600],[1,1.03,0,0,-99,0,0],[1,1,0,0,-99,0,0]];
+  let s=0,l=0,i=0;
+  for(;i<shots.length-1&&n>=s+shots[i][1];i++)s+=shots[i][1];
+  l=Math.max(0,Math.min(shots[i][1]-1,n-s));
+  const q=C[i],p=l/shots[i][1],e=p*p*(3-2*p),z=q[0]+(q[1]-q[0])*e;
+  let dx=0,dy=0,k=l-q[4];
+  if(k>=0&&k<12){const a=10*(1-k/12);dx=Math.sin(l*2.7)*a;dy=Math.cos(l*3.9)*a}
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle="#020611";ctx.fillRect(0,0,1920,1080);
+  ctx.translate(960+dx,540+dy);ctx.scale(1.2*z,1.2*z);
+  ctx.translate(-800-q[2]*800*(1-1/z),-450-q[3]*450*(1-1/z));
+  ctx.drawImage(frame,0,0,1600,900);
+  

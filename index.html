@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saltspire — Rise of the Tidewright</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="hero" id="home">
+    <div class="sky"></div>
+    <div class="sparks"></div>
+    <div class="diver"></div>
+    <nav>
+      <a href="#home">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <circle cx="12" cy="5" r="2"></circle>
+          <path d="M12 7v13M7 11h10M4 14c1 4 4 6 8 6s7-2 8-6"></path>
+        </svg>
+        Saltspire
+      </a>
+      <a href="#world">World</a>
+      <a href="#controls">Controls</a>
+    </nav>
+    <div class="intro">
+      <p><small>A pixel art adventure</small></p>
+      <h1>SALTSPIRE</h1>
+      <p class="subtitle">Rise of the Tidewright</p>
+      <p class="pitch">Guide a lone diver through ten flooded rooms and two bosses to wake the ancient spire.</p>
+      <div class="actions">
+        <a class="primary" href="Saltspire.html">Play game</a>
+        <button id="watch" type="button"><span aria-hidden="true">▶</span> Watch trailer</button>
+      </div>
+      <p class="hint">v1.1 · Keyboard required. Enter starts the story. Press P for controls.</p>
+    </div>
+  </header>
+
+  <main>
+    <section id="world">
+      <h2>Below the bells</h2>
+      <div class="places">
+        <button type="button" data-i="0">Moon Reef</button>
+        <button type="button" data-i="1">Drowned Clock</button>
+        <button type="button" data-i="2">Tidewright</button>
+      </div>
+      <figure>
+        <img id="scene" src="reef.jpg" alt="The moonlit coral of Moon Reef">
+        <figcaption id="tip">Double jump to clear the reef’s broken gaps.</figcaption>
+      </figure>
+    </section>
+
+    <section id="controls">
+      <h2>On the keyboard</h2>
+      <dl>
+        <dt>A / D</dt><dd>Move</dd>
+        <dt>Space</dt><dd>Jump</dd>
+        <dt>E</dt><dd>Use door</dd>
+        <dt>K</dt><dd>Air dash</dd>
+        <dt>J</dt><dd>Blade</dd>
+        <dt>L</dt><dd>Pulse</dd>
+        <dt>M</dt><dd>Route map</dd>
+        <dt>P</dt><dd>Pause and view controls</dd>
+        <dt>B</dt><dd>Harbor practice from title</dd>
+      </dl>
+      <a class="primary" href="Saltspire.html">Download game &amp; source</a>
+      <p>The offline HTML contains all source.</p>
+    </section>
+  </main>
+
+  <dialog id="theater">
+    <button id="close" type="button">Close</button>
+    <video controls playsinline preload="none" src="trailer.mp4"></video>
+  </dialog>
+</body>
+</html>

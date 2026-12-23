@@ -1,0 +1,152 @@
+Write the finished playable Saltspire campaign logic in vanilla JavaScript. You are MiniMax M4. Your own earlier combat and movement code is appended. Finish the actual game using the supplied art layout as a level design brief. Output only raw JavaScript inserted at //INSERT in the art shell, no markdown. Don't output the shell or the renderer. No network, DOM, external data, storage, eval or automated player. Be concise, implement directly.
+You own the whole campaign gameplay. Define rooms and R from the supplied design, initialize S (mode 'start', hp=max=5, inv, cd, elapsed, kills, deaths, seen and cleared are Sets except counters, dash dj pearl booleans). Define t seconds, sign, signTime, black transition ticks, shake, glints=[],after=[],foes,bullets,slash. Define functions tick(),newGame(), near(d),unlocked(d),objective() for HUD, all movement physics, AI, shots, pickups, route, checkpoints, death/restart. Every variable used below by art must be satisfied. art shell already provides p,S,k,tap,gate,ctx,bus, audio helpers and renderer. Assign ac=ctx() each tick. No code outside JS. Use your previous combat code below as needed. 60 ticks/sec.
+Story: From Tidegate Enter starts, go west (left) to Copper Steps, earn air dash. East over Broken Span to Moon Reef to collect double jump. Return by upper shortcut via Spillway. Optional west from Steps after double jump leads Pearl Trench for two extra hearts (max 7). Double jump at Tidegate to Chime Vault, then Last Watch checkpoint restoring health. Clear 3 sentries to enter the Drowned Clock and beat the 40hp two-phase Clockmaker. Then enable a new east gate near [449,238] in room 6 (already drawn when S.cleared.has(6), do NOT append it to R.doors). Entering it sets outer gate=true to launch harbor boss. Don't finish early. Persist pickups, cleared rooms and defeated guards on death, restore hp at hub and first checkpoint and both boss gates. No softlocks. Last Watch checkpoint goes to room 5 even after losing to Clockmaker. Never allow death to clear a room. Include usable combat, dash invulnerability, pulse 4 damage recharges 56 ticks, melee, real sound calls, knockback, bright pickup effects. Use slash, foes, bullets data exactly like your earlier combat code; update floors to y238, choose your own enemy spawns, first in Copper Steps should be a ground walker. attack affordances in English.
+Inputs: A/D or arrows, space buffered jump with coyote time, second jump if dj, K air dash once before landing, J slash, hold L fire, E doors, M map, P pause, R recover, Enter retry when lost. modes 'start','playing','pause','map','lost'. newGame resets to title after finale. Clear tap after each tick. p is 12x22, y represents head. Keep old 2px top speed, -7.5,-6.5 jump speeds and .4 gravity, 6px dash for 10 ticks. Platforms ONE-WAY only, can jump through from below; avoid undersides and sides blocking. Door coords are [x,floorY,dest,spawnX,lock], reach ~19 px, default spawn Y=216 except returning to high exits in Moon Reef or Chime Vault. Skills given by proximity. Pit damage respawn inside same room. 
+Art layout in exact order [name,palette,platforms,doors,items]. Include this data in your output and define rooms as objects {name,palette,plat,doors,items} where missing items default []. Never replace the art.
+const worlds=[
+ ['Tidegate',0,[[0,238,480,32],[178,126,124,10]],[[31,238,1,416],[446,238,2,33],[239,126,4,34,'dj']]],
+ ['Copper Steps',2,[[0,238,480,32],[310,191,78,9],[212,147,69,9],[112,103,72,9],[27,69,63,9]],[[451,238,0,67],[27,238,7,398,'dj']],[[51,54,'dash']]],
+ ['Broken Span',1,[[0,238,142,32],[266,238,214,32],[323,176,60,9]],[[24,238,0,404],[452,238,3,42]]],
+ ['Moon Reef',3,[[0,238,480,32],[93,192,90,10],[211,146,80,10],[318,100,76,10],[406,73,74,10]],[[23,238,2,407],[443,73,8,28,'dj']],[[350,86,'dj']]],
+ ['Chime Vault',4,[[0,238,150,32],[220,180,85,10],[376,85,104,10]],[[19,238,0,218],[448,85,5,40]]],
+ ['Last Watch',5,[[0,238,480,32],[118,179,73,10],[235,137,74,10],[372,180,80,10]],[[18,238,4,397],[455,238,6,48,'clear']]],
+ ['The Drowned Clock',6,[[0,238,480,32]],[[18,238,5,418]]],
+ ['Pearl Trench',3,[[0,238,480,32],[282,139,86,10],[144,96,72,10],[22,84,66,10]],[[449,238,1,64]],[[47,70,'pearl']]],
+ ['The Spillway',1,[[0,238,120,32],[195,201,57,10],[334,159,146,10]],[[18,238,3,413],[449,159,0,280]]]
+]
+
+Artist interface (provided before INSERT, DO NOT redeclare):
+function makeVoyage(surface,ctx,bus,atlas){
+const cv=document.createElement('canvas');cv.width=480;cv.height=270;const output=surface.getContext('2d');let gate=false;const handlers={};const addEventListener=(n,f)=>handlers[n]=f;const cv2=cv,X=cv2.getContext('2d'),W=480,H=270;
+const p={x:203,y:216,vx:0,vy:0,w:12,h:22};
+p.g=0;p.f=1;p.d=0;p.used=0;p.air=0; // grounded, facing, dash frames left, air dash used, air jump used
+const k={},tap={},S={r:0,dash:0,dj:0}; // keys held, keys pressed since last tick, room + skills
+addEventListener('keydown',e=>{if(!e.repeat){k[e.code]=1;tap[e.code]=1}if(e.code=='Space')e.preventDefault()});
+addEventListener('keyup',e=>k[e.code]=0);
+addEventListener('blur',()=>{for(const c in k)k[c]=0;if(S.mode==="playing")S.mode="pause"});
+
+let ac;
+function message(txt,n=138){sign=txt;signTime=n}
+function tone(f,g,d=.18,shape='sine',v=.045){if(!ac)return;let a=ac.currentTime,o=ac.createOscillator(),gain=ac.createGain();o.type=shape;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(g,a+d);gain.gain.setValueAtTime(0,a);gain.gain.linearRampToValueAtTime(v,a+.01);gain.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(gain);gain.connect(bus());o.start();o.stop(a+d+.02)}
+function bell(freq){tone(freq,freq,1.2);tone(2.02*freq,2*freq,.9,'sine',.021);tone(3.02*freq,3*freq,.55,'sine',.012)}
+function burst(x,y,col,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,d=1+Math.random()*2;glints.push([x,y,Math.sin(a)*d,Math.cos(a)*d,18,col])}}
+
+//INSERT
+The rest of this art shell reads the variables in the following snippets. Do NOT return snippets.
+function drawDoor(d){
+ let [x,y,to]=d,ok=unlocked(d),hot=near(d),col=ok?'#ffbf63':'#8297c4',u=y-26
+ let {r,ring,circle,line,glow}=art
+ glow(x,u+1,30,col,.23);circle(x,u,13,dark);r(x-13,u,27,26,dark);ring(x,u,11,col);r(x-10,u,21,26,dark)
+ for(let side of [-1,1]){let xx=x+side*11;r(xx,u,1,26,col);r(xx-2,u,5,3,col);r(xx-2,y-4,5,4,'#566782');r(xx-2,y-4,5,1,col)}
+ if(ok){glow(x,y-3,19,col,.47);r(x-7,y-2,15,2,col);for(let i=0;i<6;i++)r(x+8*Math.sin(i*63+t*.5),y-2-(i*15+t*8)%26,1,1,ivory)}
+ else{r(x-5,y-18,11,7,'#596884');ring(x,y-18,3,ivory);r(x-1,y-15,3,3,dark)}
+ let title=ok?(to===9?"Tidewright":rooms[to].name):d[4]==='clear'?'Defeat guards':'Double jump'
+ if(to===7&&!S.seen.has(7))title=ok?'???':'Sealed'
+ let s=hot&&ok?'E  '+title:title,wd=s.length*4.4+8,xx=Math.max(wd/2+2,Math.min(478-wd/2,x))
+ let top=y-53
+ if(top<35){xx=x-19-wd/2;top=y-35}
+ veil(xx-wd/2,top,wd,12);say(s,xx,top+9,7,hot?ivory:col)
+ 
+}
+const report=()=>({mode:S.mode,elapsed:S.elapsed,name:R.name,kills:S.kills,room:S.r,x:p.x,y:p.y,hp:S.hp,max:S.max,ground:!!p.g,dash:S.dash,jump:S.dj,visited:[...S.seen],foes:foes.map(f=>[f.type,f.hp,f.mode,f.phase]),deaths:S.deaths})
+
+
+draw() reads glints as [x,y,vx,vy,ttl,color], after as [x,y,direction,ttl], shake as number, t in seconds, R.name, R.plat, R.items, R.doors and S as described. 
+Your earlier code to finish and adapt (do not keep old enter and tick bugs):
+function tick(){
+  const dir=(k.KeyD?1:0)-(k.KeyA?1:0);
+  if(dir)p.f=dir;
+  if(tap.KeyK&&S.dash&&!p.g&&!p.used){p.d=10;p.used=1} // air dash: 10 frames, no gravity
+  if(p.d){p.vx=p.f*6;p.vy=0;p.d--}
+  else{
+    p.vx=p.vx*0.8+dir*0.4; // top run speed 2 px/tick
+    p.vy=Math.min(p.vy+0.4,8);
+    if(tap.Space&&p.g){p.vy=-7.5;p.g=0}
+    else if(tap.Space&&!p.g&&S.dj&&!p.air){p.vy=-6.5;p.air=1}
+  }
+  let b=solid(p.x+p.vx,p.y);
+  if(b){p.x=p.vx>0?b[0]-p.w:b[0]+b[2];p.vx=0}else p.x+=p.vx;
+  p.g=0;
+  if(b=solid(p.x,p.y+p.vy)){p.y=p.vy>0?b[1]-p.h:b[1]+b[3];p.g=p.vy>0;p.vy=0;p.air=p.used=0}
+  else p.y+=p.vy;
+  p.x=Math.max(0,Math.min(W-p.w,p.x));
+  for(const d of R.doors)if(p.x<d[0]+16&&p.x+p.w>d[0]&&p.y<d[1]+30&&p.y+p.h>d[1]){enter(d[2],d[3],d[4]);break}
+  for(const it of R.items)if(Math.abs(p.x+p.w/2-it[0])<12&&Math.abs(p.y+p.h/2-it[1])<14){S[it[2]]=1;R.items.splice(R.items.indexOf(it),1);break}
+  if(p.y>H)enter(S.r,R.doors[0][3],R.doors[0][4]); // fell in a pit
+  for(const c in tap)tap[c]=0;
+}
+let foes=[],bullets=[],slash={x:0,y:0,w:22,h:26,t:0,hit:[]}; // melee hitbox; draw it while slash.t>0
+S.hp=5;S.inv=0;S.cd=0; // player health, hurt invulnerability frames, blast cooldown
+const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const hitBox=(x,y,w,h)=>R.plat.find(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+function shoot(from,x,y,vx,vy,wave){ // wave bullets ride the floor and ignore platforms
+  bullets.push({from,x,y,vx,vy,wave:wave?1:0,w:wave?14:6,h:wave?14:6,dmg:from=='p'?4:1,life:wave?240:160});
+}
+function hurtFoe(f,dmg){f.hp-=dmg;f.flash=6}
+function hurtPlayer(){ // 60 frames of invulnerability and a small knockback
+  if(S.inv>0)return;
+  S.hp--;S.inv=60;p.vy=-4;p.vx=-p.f*3;
+  if(S.hp<=0){S.hp=5;enter(S.r,R.doors[0][3],R.doors[0][4]);spawnFight(S.r)} // respawn at the room door
+}
+function stepFoe(f){ // gravity + platform collision; sets f.g when standing, true if blocked sideways
+  f.vy=Math.min(f.vy+0.4,10);f.g=0;
+  let b=hitBox(f.x+f.vx,f.y,f.w,f.h),blocked=!!b;
+  if(b)f.x=f.vx>0?b[0]-f.w:b[0]+b[2];else f.x+=f.vx;
+  if(b=hitBox(f.x,f.y+f.vy,f.w,f.h)){f.y=f.vy>0?b[1]-f.h:b[1]+b[3];f.g=f.vy>0;f.vy=0}else f.y+=f.vy;
+  return blocked;
+}
+function ai(f){ // one small brain per type
+  if(f.flash)f.flash--;
+  if(f.type=='walk'){ // patrol; turn at walls, ledges and screen edges
+    if(stepFoe(f)||!hitBox(f.vx>0?f.x+f.w:f.x-1,f.y+f.h+1,1,2)||f.x<0||f.x>W-f.w)f.vx=-f.vx;
+  }else if(f.type=='fly'){ // drift toward a point that bobs through the player
+    f.t++;const dx=p.x-f.x,dy=p.y+Math.sin(f.t/30)*24-f.y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*0.8;f.y+=dy/d*0.8;
+  }else if(f.type=='shoot'){ // stand still, aimed shot every 90 frames when the player is near
+    stepFoe(f);
+    if(++f.t>=90){f.t=0;const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy)||1;if(d<220)shoot('f',f.x+5,f.y+4,dx/d*2,dy/d*2)}
+  }else boss(f);
+}
+function boss(f){ // clockwork boss: rest -> warn -> act; phase 2 at half health is faster and fires more
+  const fast=f.phase==2,next=fast?40:90;
+  if(f.phase==1&&f.hp<=20){f.phase=2;f.mode='rest';f.t=-60;f.atk=0}
+  if(f.mode=='rest'){ // cooldown, then queue the next attack and start its warning
+    stepFoe(f);
+    if(--f.t<=0){f.atk=1+f.i++%3;f.mode='warn';f.t=fast?30:50;f.tx=p.x}
+  }else if(f.mode=='warn'){ // telegraph only: draw can read f.mode, f.atk, f.t and f.tx
+    if(f.atk==3)f.tx=p.x;
+    if(--f.t>0)return;
+    f.mode='act';f.t=0;f.act=0;f.n=0;if(f.atk==3)f.vy=-9;
+  }else if(f.atk==1){ // aimed bolts, one every 12 frames
+    if(f.t++%12==0&&f.n<(fast?5:3)){f.n++;const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy)||1,s=fast?3.2:2.4;shoot('f',f.x+f.w/2,f.y+20,dx/d*s,dy/d*s)}
+    if(f.t>=12*(fast?5:3)){f.mode='rest';f.t=next}
+  }else if(f.atk==2){ // ground waves both ways
+    for(const s of[-1,1])shoot('f',f.x+f.w/2-7,f.y+f.h-14,s*(fast?3.5:2.5),0,1);
+    f.mode='rest';f.t=next;
+  }else if(!f.act){ // slam: leap toward the marked spot
+    f.vx=Math.max(-3,Math.min(3,(f.tx-f.x)/8));
+    if(stepFoe(f)||f.vy>=0){f.act=1;f.vx=0}
+  }else if(f.g){ // slam landed: shockwave, then a long rest to punish
+    for(const s of[-1,1])shoot('f',f.x+f.w/2-7,f.y+f.h-14,s*3,0,1);
+    f.mode='rest';f.t=next+50;
+  }else stepFoe(f);
+}
+function spawnFight(room){ // placeholder positions for the current rooms; room 6 is the boss
+  const mobs={1:[['walk',300,222]],2:[['fly',300,100]],3:[['shoot',400,222]],4:[['walk',300,222],['fly',260,120]],5:[['shoot',420,222],['fly',200,80]]}[room]||[];
+  foes=[];bullets=[];slash.t=0;
+  for(const [type,x,y] of mobs)foes.push({type,x,y,w:14,h:18,vx:type=='walk'?-0.6:0,vy:0,g:0,t:0,flash:0,hp:type=='fly'?2:3});
+  if(room==6)foes.push({type:'boss',x:380,y:160,w:56,h:80,vx:0,vy:0,g:0,flash:0,hp:40,phase:1,mode:'rest',t:60,atk:0,act:0,i:0,n:0,tx:0});
+}
+function fight(){ // call once per 60 Hz tick, after the player has moved
+  S.inv=Math.max(0,S.inv-1);S.cd=Math.max(0,S.cd-1);slash.t--;
+  if(tap.KeyJ&&slash.t<=0){slash.t=10;slash.hit=[];slash.x=p.f>0?p.x+p.w:p.x-slash.w;slash.y=p.y-2} // melee
+  if(tap.KeyL&&S.cd<=0){S.cd=30;shoot('p',p.f>0?p.x+p.w:p.x-10,p.y+6,p.f*5,0)} // power blast
+  for(const f of foes){ai(f);if(overlap(p,f))hurtPlayer()}
+  if(slash.t>0)for(const f of foes)if(overlap(slash,f)&&!slash.hit.includes(f)){slash.hit.push(f);hurtFoe(f,1)}
+  for(const b of bullets){
+    b.x+=b.vx;b.y+=b.vy;
+    if(--b.life<0||b.x<-20||b.x>W+20||b.y>H+20||(!b.wave&&hitBox(b.x,b.y,b.w,b.h))){b.dead=1;continue}
+    if(b.from=='p'){for(const f of foes)if(overlap(b,f)){hurtFoe(f,b.dmg);b.dead=1}}
+    else if(overlap(b,p)){hurtPlayer();b.dead=1}
+  }
+  bullets=bullets.filter(b=>!b.dead);foes=foes.filter(f=>f.hp>0);
+}

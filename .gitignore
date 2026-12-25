@@ -1,0 +1,4 @@
+node_modules/
+proof/*.json
+.DS_Store
+Thumbs.db
